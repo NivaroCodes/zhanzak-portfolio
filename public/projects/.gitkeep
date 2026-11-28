@@ -1,0 +1,1 @@
+Put project cover images here (for example blue.png), then set coverImage to "/projects/blue.png" in lib/content.ts. Leave coverImage empty to show the pixel tile.

@@ -1,0 +1,1 @@
+Put certificate badge images here (for example cert-01.png, shown at 56×56), then set badgeImage to "/certificates/cert-01.png" in lib/content.ts. Leave it empty to show the pixel certificate icon.

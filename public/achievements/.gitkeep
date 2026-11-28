@@ -1,0 +1,1 @@
+Put achievement logos here (for example award-01.png, shown at 56×56), then set logoImage to "/achievements/award-01.png" in lib/content.ts. Leave it empty to show the pixel medal icon.
