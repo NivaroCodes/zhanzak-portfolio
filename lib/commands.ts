@@ -19,6 +19,7 @@ export const commands: Command[] = [
   { name: 'music', help: 'Open the orbit player', kind: 'route', href: '/music' },
   { name: 'uses', help: 'See the tools in use', kind: 'route', href: '/uses' },
   { name: 'about', help: 'Read about the owner', kind: 'route', href: '/about' },
+  { name: 'events', help: 'See the events attended', kind: 'route', href: '/events' },
   { name: 'hall-of-fame', help: 'Open the Hall of Fame', kind: 'route', href: '/hall-of-fame' },
   { name: 'theme dark', help: 'Switch to the dark theme', kind: 'theme', theme: 'dark' },
   { name: 'theme light', help: 'Switch to the light theme', kind: 'theme', theme: 'light' },

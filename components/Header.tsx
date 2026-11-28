@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { TransitionLink as Link } from './PageTransition';
 import { TerminalButton } from './TerminalButton';
 import { ThemeToggle } from './ThemeToggle';
 import { navItems } from '../lib/content';

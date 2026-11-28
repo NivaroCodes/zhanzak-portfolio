@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent } from 'react';
 import type { Certificate } from '../lib/content';
+import { SetIcon } from '../lib/pixelIcon';
 import { Badge } from './Badge';
 import { TiltCard } from './TiltCard';
 
@@ -16,7 +17,7 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
   const artRef = useRef<HTMLDivElement>(null);
   const scanRef = useRef<HTMLSpanElement>(null);
   const titleId = useId();
-  const { title, event, year, role, team, contribution, result, links, file, badgeImage, dates, thumb } = certificate;
+  const { title, event, year, role, team, contribution, result, links, file, badgeImage, icon, dates, thumb } = certificate;
   const date = dates ?? String(year);
 
   // The scan line runs once, when most of the artwork is in view.
@@ -81,6 +82,8 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
                     />
                     <img className="cert-art-full" src={thumb} alt="" width={640} height={360} />
                   </>
+                ) : icon && !badgeImage ? (
+                  <SetIcon name={icon} size={64} />
                 ) : (
                   <Badge kind="certificate" image={badgeImage} />
                 )}

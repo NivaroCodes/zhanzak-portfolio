@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useTransitionNavigate } from './PageTransition';
 import { PALETTE_EVENT, commands, complete, findCommand } from '../lib/commands';
 import { profile } from '../lib/content';
 import { applyTheme } from '../lib/theme';
@@ -16,7 +17,7 @@ const isTyping = (el: Element | null) =>
 
 // A terminal-style command palette. Ctrl+K, Cmd+K or "/" opens it.
 export function CommandPalette() {
-  const router = useRouter();
+  const navigate = useTransitionNavigate();
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -103,7 +104,7 @@ export function CommandPalette() {
     switch (command.kind) {
       case 'route':
         close();
-        router.push(command.href);
+        navigate(command.href);
         break;
       case 'theme':
         applyTheme(command.theme);

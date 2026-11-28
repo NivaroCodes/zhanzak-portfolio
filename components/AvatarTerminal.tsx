@@ -11,11 +11,14 @@ import {
   type ReactNode,
 } from 'react';
 import { profile, socials, terminal } from '../lib/content';
+import { SetIcon } from '../lib/pixelIcon';
+import type { IconName } from '../lib/pixelMasks';
 
 const CHAR_MS = 35;
+const CHARS_PER_TICK = 5; // the whole text takes a few seconds
 const FINE_POINTER = '(hover: hover) and (pointer: fine)';
 
-type Line = { text: string; isLabel?: boolean; href?: string };
+type Line = { text: string; isLabel?: boolean; icon?: IconName; isNew?: boolean; href?: string };
 
 const LINES: Line[] = [
   { text: '> whoami', isLabel: true },
@@ -23,14 +26,23 @@ const LINES: Line[] = [
   { text: '> role', isLabel: true },
   { text: profile.roles.join(' / ') },
   { text: '> stack', isLabel: true },
-  { text: terminal.stack },
+  ...terminal.stack.map(({ group, icon, items }) => ({
+    text: `${group}: ${items.join(', ')}`,
+    icon,
+    isNew: true,
+  })),
   { text: '> status', isLabel: true },
-  { text: terminal.status },
+  { text: terminal.status, isNew: true },
   { text: '> contact', isLabel: true },
   ...socials.map((s) => ({ text: `${s.key}: ${s.handle}`, href: s.href })),
 ];
 
 const TOTAL = LINES.reduce((sum, line) => sum + line.text.length, 0);
+
+const lineClass = (line: Line) =>
+  ['term-line', line.isLabel && 'term-label', line.icon && 'term-stack', line.isNew && 'term-new']
+    .filter(Boolean)
+    .join(' ');
 
 const isMouseHover = (e: ReactPointerEvent) =>
   e.pointerType === 'mouse' && window.matchMedia(FINE_POINTER).matches;
@@ -52,7 +64,11 @@ function TerminalText({ typed }: { typed: number }) {
         );
 
         return (
-          <p className={line.isLabel ? 'term-line term-label' : 'term-line'} key={line.text}>
+          <p className={lineClass(line)} key={line.text}>
+            {/* Like the text, the icon keeps its space and shows when its line starts. */}
+            {line.icon ? (
+              <SetIcon name={line.icon} size={10} className={count ? 'term-icon' : 'term-icon type-rest'} />
+            ) : null}
             {line.href ? (
               <a href={line.href} target="_blank" rel="noreferrer" aria-label={line.text}>
                 {content}
@@ -89,7 +105,7 @@ export function AvatarTerminal({ children }: { children: ReactNode }) {
     const timer = window.setInterval(() => {
       setTyped((n) => {
         if (n >= TOTAL) window.clearInterval(timer);
-        return Math.min(TOTAL, n + 1);
+        return Math.min(TOTAL, n + CHARS_PER_TICK);
       });
     }, CHAR_MS);
     return () => window.clearInterval(timer);
@@ -181,7 +197,10 @@ export function AvatarTerminal({ children }: { children: ReactNode }) {
       {/* A keyboard user who tabs to a link sees the whole text at once. */}
       <div id="avatar-terminal" className="term" hidden={!open} onFocus={() => setTyped(TOTAL)}>
         <span className="term-title">SYSTEM // ZHANZAK</span>
-        <TerminalText typed={typed} />
+        {/* Only this part scrolls, so the title, the scan line and the corners stay on the frame. */}
+        <div className="term-body" tabIndex={0} role="group" aria-label="Developer info">
+          <TerminalText typed={typed} />
+        </div>
         <span className="term-scan" aria-hidden="true" />
         {['tl', 'tr', 'bl', 'br'].map((corner) => (
           <span className={`term-corner term-corner-${corner}`} key={corner} aria-hidden="true" />

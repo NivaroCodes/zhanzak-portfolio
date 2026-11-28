@@ -5,7 +5,7 @@ import { CursorEffects } from '../components/CursorEffects';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { Konami } from '../components/Konami';
-import { PageTransition } from '../components/PageTransition';
+import { PageTransition, TransitionProvider } from '../components/PageTransition';
 import { ScrollEffects } from '../components/ScrollEffects';
 import { TabBar } from '../components/TabBar';
 import './globals.css';
@@ -45,20 +45,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body>
-        <a className="skip-link" href="#main">
-          Skip to content
-        </a>
-        <Header />
-        <main id="main">
-          <PageTransition>{children}</PageTransition>
-        </main>
-        <Footer />
-        <TabBar />
-        <ScrollEffects />
-        <CursorEffects />
-        <Konami />
-        <CommandPalette />
-        <BootScreen />
+        <TransitionProvider>
+          <a className="skip-link" href="#main">
+            Skip to content
+          </a>
+          <Header />
+          <main id="main">
+            <PageTransition>{children}</PageTransition>
+          </main>
+          <Footer />
+          <TabBar />
+          <ScrollEffects />
+          <CursorEffects />
+          <Konami />
+          <CommandPalette />
+          <BootScreen />
+        </TransitionProvider>
       </body>
     </html>
   );

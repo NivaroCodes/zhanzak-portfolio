@@ -48,7 +48,7 @@ export function TrackPanel({ track, orbit, status, embedOpen, animate, onToggle 
       </p>
 
       <button type="button" className="btn btn-primary track-play" onClick={onToggle}>
-        {!active ? 'Play' : isFile ? 'Pause' : 'Close player'}
+        {active ? 'Pause' : 'Play'}
       </button>
 
       {track.kind === 'file' ? (

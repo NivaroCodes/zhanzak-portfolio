@@ -10,7 +10,10 @@ import { TrackPanel } from './TrackPanel';
 import { VinylCore } from './VinylCore';
 import { tracks } from '../lib/content';
 import { usePlayback } from '../lib/usePlayback';
-import { useSpotifyEnd } from '../lib/useSpotifyEnd';
+import { useSpotifyPlayer } from '../lib/spotifyController';
+
+// The player is on the page from the start, so it needs a first track.
+const firstSpotifyTrack = tracks.flatMap((item) => (item.kind === 'spotify' ? [item] : []))[0];
 
 export function OrbitPlayer() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -19,39 +22,66 @@ export function OrbitPlayer() {
   const levelRef = useRef(0);
   const [selection, setSelection] = useState<Selection>({ index: 0, request: 0 });
   // Playback has its own state, because selecting a track does not change what plays.
-  const [embedIndex, setEmbedIndex] = useState<number | null>(null); // the track of the open Spotify player
+  const [embedIndex, setEmbedIndex] = useState<number | null>(null); // the track that plays in the Spotify player
   const [fileIndex, setFileIndex] = useState<number | null>(null); // the last file that was started
   const { status, play, stop, getAnalyser } = usePlayback();
   const track = tracks[selection.index];
   const embedTrack = embedIndex === null ? null : tracks[embedIndex];
-  const panelRef = useRef<HTMLDivElement>(null);
+  const spotifyHostRef = useRef<HTMLDivElement>(null);
   const [endCount, setEndCount] = useState(0); // the record flies home when this grows
-  useSpotifyEnd(panelRef, embedTrack?.kind === 'spotify' ? embedTrack.spotifyTrackId : null, () =>
-    setEndCount((n) => n + 1),
-  );
+  const spotify = useSpotifyPlayer(spotifyHostRef, firstSpotifyTrack, {
+    // Also covers a press on the play button inside the Spotify player.
+    onPlaying: (trackId) => {
+      stop();
+      setEmbedIndex(tracks.findIndex((item) => item.kind === 'spotify' && item.spotifyTrackId === trackId));
+    },
+    onStopped: () => setEmbedIndex(null),
+    onEnd: () => setEndCount((n) => n + 1),
+  });
+  const { pause: pauseSpotify } = spotify;
 
   const fileActive = status === 'playing' || status === 'loading';
   const playingIndex = embedIndex ?? (fileActive ? fileIndex : null);
 
-  // The media keys can resume a paused file. Only one track may play, so the Spotify player closes.
+  // The media keys can resume a paused file. Only one track may play, so the Spotify player pauses.
   useEffect(() => {
-    if (status === 'playing') setEmbedIndex(null);
-  }, [status]);
+    if (status !== 'playing') return;
+    pauseSpotify();
+    setEmbedIndex(null);
+  }, [status, pauseSpotify]);
 
   const select = (index: number) => setSelection((s) => ({ index, request: s.request + 1 }));
 
-  // Play on the selected track replaces the track that plays now.
-  const toggle = () => {
-    if (track.kind === 'spotify') {
+  // Replaces the track that plays now. Call it only from a click handler, and keep it synchronous:
+  // the browser lets a track start because of that click.
+  const start = (index: number) => {
+    const next = tracks[index];
+    if (next.kind === 'spotify') {
       stop();
-      setEmbedIndex(embedIndex === selection.index ? null : selection.index);
-    } else if (selection.index === fileIndex && fileActive) {
+      spotify.play(next);
+      setEmbedIndex(index);
+    } else {
+      pauseSpotify();
+      setEmbedIndex(null);
+      setFileIndex(index);
+      void play(String(next.id), next.src);
+    }
+  };
+
+  const toggle = () => {
+    if (track.kind === 'spotify' && embedIndex === selection.index) {
+      pauseSpotify();
+      setEmbedIndex(null);
+    } else if (track.kind === 'file' && selection.index === fileIndex && fileActive) {
       stop();
     } else {
-      setEmbedIndex(null);
-      setFileIndex(selection.index);
-      void play(String(track.id), track.src);
+      start(selection.index);
     }
+  };
+
+  const selectAndStart = (index: number) => {
+    select(index);
+    start(index);
   };
 
   // The core follows the track that plays. With nothing playing, it shows the selected track.
@@ -91,7 +121,7 @@ export function OrbitPlayer() {
           <p className="orbit-help">Drag or scroll over the orbits to turn them. Pick a satellite to select its track.</p>
         </div>
 
-        <div ref={panelRef} className="track-panel">
+        <div className="track-panel">
           <TrackPanel
             key={track.id}
             track={track}
@@ -108,11 +138,13 @@ export function OrbitPlayer() {
             </p>
           ) : null}
           {/* Outside the panel above: that one is new for every track, and a new iframe stops the music. */}
-          {embedTrack?.kind === 'spotify' ? (
+          {firstSpotifyTrack ? (
             <SpotifyEmbed
-              key={`embed-${embedTrack.id}`}
-              title={embedTrack.title}
-              spotifyTrackId={embedTrack.spotifyTrackId}
+              title={spotify.track.title}
+              spotifyTrackId={spotify.track.spotifyTrackId}
+              hostRef={spotifyHostRef}
+              failed={spotify.failed}
+              blocked={spotify.blocked}
             />
           ) : null}
           <p className="sr-only" role="status">
@@ -124,7 +156,7 @@ export function OrbitPlayer() {
       <TopFive
         tracks={tracks}
         selectedIndex={selection.index}
-        onSelect={select}
+        onSelect={selectAndStart}
         playing={playing}
         playingIndex={playingIndex}
         orbitRef={sectionRef}

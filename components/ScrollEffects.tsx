@@ -16,7 +16,7 @@ export function ScrollEffects() {
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const track = document.querySelector<HTMLElement>('.marquee-track');
+      const tracks = document.querySelectorAll<HTMLElement>('.marquee-track');
       let lastY = window.scrollY;
       let lastTime = performance.now();
       let target = 1;
@@ -25,7 +25,7 @@ export function ScrollEffects() {
 
       const setRate = (value: number) => {
         // updatePlaybackRate changes speed without making the track jump.
-        track?.getAnimations().forEach((a) => a.updatePlaybackRate(value));
+        tracks.forEach((track) => track.getAnimations().forEach((a) => a.updatePlaybackRate(value)));
       };
 
       const tick = () => {

@@ -274,27 +274,36 @@ export function TopFive({ tracks, selectedIndex, onSelect, playing, playingIndex
           ))}
         </ol>
 
-        <div ref={dockRef} className="top-five-dock" style={{ width: size, minHeight: size }} aria-hidden="true">
+        <div ref={dockRef} className="top-five-dock" style={{ minWidth: size, minHeight: size }}>
           <div
             className="record-slot"
             data-filled={phase === 'landed'}
-            style={{ width: size, height: size, transform: `translate3d(0, ${offset}px, 0)` }}
+            style={{
+              width: size,
+              height: size,
+              marginLeft: -size / 2,
+              transform: `translate3d(0, ${offset}px, 0)`,
+            }}
+            aria-hidden="true"
           >
             {phase === 'landed' ? <VinylCore playing={playing} /> : null}
           </div>
-        </div>
 
-        {/* aria-disabled, not disabled: the button keeps the keyboard focus after it is used. */}
-        <button
-          type="button"
-          className="btn top-five-return"
-          aria-disabled={!canReturn}
-          onClick={() => {
-            if (canReturn) sendHome();
-          }}
-        >
-          Return
-        </button>
+          {/* Moves with the slot. The wrapper moves, because the button uses its own transform on hover. */}
+          <div className="top-five-return-place" style={{ transform: `translate3d(0, ${offset + size}px, 0)` }}>
+            {/* aria-disabled, not disabled: the button keeps the keyboard focus after it is used. */}
+            <button
+              type="button"
+              className="btn top-five-return"
+              aria-disabled={!canReturn}
+              onClick={() => {
+                if (canReturn) sendHome();
+              }}
+            >
+              Return
+            </button>
+          </div>
+        </div>
       </div>
       <p className="top-five-credit">
         Cover art via{' '}

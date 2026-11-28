@@ -23,7 +23,7 @@ export function Footer() {
             ))}
           </ul>
         </nav>
-        © {new Date().getFullYear()} {profile.name}. Built with Next.js and GSAP
+        © {new Date().getFullYear()} {profile.name}.
         <LocalTime />
       </div>
     </footer>

@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { ActivityGrid } from '../components/ActivityGrid';
 import { Badge } from '../components/Badge';
 import { Hero } from '../components/Hero';
+import { Marquee } from '../components/Marquee';
 import { PixelTitle } from '../components/PixelTitle';
 import { ProjectCard } from '../components/ProjectCard';
 import { ScrollReveal } from '../components/ScrollReveal';
-import { about, achievements, marqueeItems, projects } from '../lib/content';
+import { about, achievements, projects } from '../lib/content';
 import contributions from '../lib/github-contributions.json';
 
 export const metadata: Metadata = {
@@ -20,27 +21,23 @@ export default function HomePage() {
     <>
       <Hero />
 
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee-track">
-          {[...marqueeItems, ...marqueeItems, ...marqueeItems, ...marqueeItems].map((item, i) => (
-            <span key={i}>{item} ✦</span>
-          ))}
-        </div>
-      </div>
+      <Marquee />
 
-      <section className="block">
-        <div className="container">
-          <PixelTitle parts={[{ text: 'About ' }, { text: 'me', accent: true }]} />
-          <p className="about" data-reveal>
-            {about}
-          </p>
-          <div className="teaser-actions">
-            <Link className="btn" href="/about">
-              Read more<span className="sr-only"> about me</span>
-            </Link>
+      {about ? (
+        <section className="block">
+          <div className="container">
+            <PixelTitle parts={[{ text: 'About ' }, { text: 'me', accent: true }]} />
+            <p className="about" data-reveal>
+              {about}
+            </p>
+            <div className="teaser-actions">
+              <Link className="btn" href="/about">
+                Read more<span className="sr-only"> about me</span>
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <section className="block">
         <div className="container">
