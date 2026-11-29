@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { GLASSES_FLASH_EVENT, setGlasses } from '../lib/glasses';
 
 // Keys are matched by physical position (e.code), so a non-Latin keyboard layout also works.
 const SEQUENCE = [
@@ -22,12 +23,16 @@ export function Konami() {
       recent = [...recent, e.code].slice(-SEQUENCE.length);
       if (SEQUENCE.every((code, i) => recent[i] === code)) {
         recent = [];
-        document.documentElement.classList.add('has-glasses');
-        setFlash((n) => n + 1);
+        setGlasses(true);
       }
     };
+    const onFlash = () => setFlash((n) => n + 1);
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener(GLASSES_FLASH_EVENT, onFlash);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener(GLASSES_FLASH_EVENT, onFlash);
+    };
   }, []);
 
   return flash ? (

@@ -11,12 +11,23 @@ import {
   type ReactNode,
 } from 'react';
 import { profile, socials, terminal } from '../lib/content';
+import { toggleGlasses } from '../lib/glasses';
 import { SetIcon } from '../lib/pixelIcon';
 import type { IconName } from '../lib/pixelMasks';
 
 const CHAR_MS = 35;
 const CHARS_PER_TICK = 5; // the whole text takes a few seconds
 const FINE_POINTER = '(hover: hover) and (pointer: fine)';
+
+// Touch only: this many taps on the avatar within the time window toggle the glasses.
+const GLASSES_TAPS = 5;
+const GLASSES_WINDOW_MS = 2000;
+// The open terminal covers the avatar, so a tap this close to the last one still counts.
+const SAME_SPOT_PX = 60;
+// A repeat this fast is part of the tapping, not a wish to use a link or button under the finger.
+const RAPID_MS = 600;
+
+type Tap = { at: number; x: number; y: number };
 
 type Line = { text: string; isLabel?: boolean; icon?: IconName; isNew?: boolean; href?: string };
 
@@ -91,6 +102,7 @@ export function AvatarTerminal({ children }: { children: ReactNode }) {
   const triggerRef = useRef<HTMLDivElement>(null);
   const pointerType = useRef('');
   const pressingInside = useRef(false);
+  const taps = useRef<Tap[]>([]);
 
   // Type the text each time the panel opens.
   useEffect(() => {
@@ -145,6 +157,47 @@ export function AvatarTerminal({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Counts touch taps for the glasses. It does not change what a tap on the avatar does.
+  function countTap(e: MouseEvent) {
+    // detail === 0 is a click from a keyboard or assistive technology.
+    if (e.detail === 0 || (pointerType.current !== 'touch' && pointerType.current !== 'pen')) return;
+
+    const tap: Tap = { at: e.timeStamp, x: e.clientX, y: e.clientY };
+    const recent = taps.current.filter((t) => tap.at - t.at <= GLASSES_WINDOW_MS);
+    const last = recent[recent.length - 1];
+    const target = e.target as Element;
+    const onAvatar = Boolean(triggerRef.current?.contains(target));
+
+    if (!onAvatar) {
+      // On the terminal, a tap counts only if it continues a run at the same spot.
+      if (!last || Math.hypot(tap.x - last.x, tap.y - last.y) > SAME_SPOT_PX) {
+        taps.current = [];
+        return;
+      }
+      if (target.closest('a, button')) {
+        if (tap.at - last.at > RAPID_MS) {
+          taps.current = [];
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+
+    recent.push(tap);
+    if (recent.length < GLASSES_TAPS) {
+      taps.current = recent;
+      return;
+    }
+    taps.current = [];
+    toggleGlasses();
+    // Closes a terminal that hides the avatar, so the change can be seen.
+    if (!onAvatar) {
+      triggerRef.current?.focus({ preventScroll: true });
+      setOpen(false);
+    }
+  }
+
   function onTriggerClick(e: MouseEvent) {
     // A real mouse click does nothing on desktop: hover already controls the panel.
     // detail === 0 means the click came from assistive technology.
@@ -178,6 +231,7 @@ export function AvatarTerminal({ children }: { children: ReactNode }) {
         pointerType.current = e.pointerType;
         pressingInside.current = true;
       }}
+      onClickCapture={countTap}
       onBlur={onBlur}
     >
       <div

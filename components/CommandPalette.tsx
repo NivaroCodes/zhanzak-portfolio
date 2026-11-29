@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTransitionNavigate } from './PageTransition';
-import { PALETTE_EVENT, commands, complete, findCommand } from '../lib/commands';
+import { PALETTE_EVENT, availableCommands, complete, findCommand } from '../lib/commands';
 import { profile } from '../lib/content';
+import { toggleGlasses } from '../lib/glasses';
 import { applyTheme } from '../lib/theme';
 
 const PROMPT = 'visitor@zm:~$ ';
@@ -110,6 +111,9 @@ export function CommandPalette() {
         applyTheme(command.theme);
         setResult({ input: text, output: <p>Theme set to {command.theme}.</p> });
         break;
+      case 'glasses':
+        setResult({ input: text, output: <p>Glasses {toggleGlasses() ? 'on' : 'off'}.</p> });
+        break;
       case 'hire':
         setResult({
           input: text,
@@ -130,7 +134,7 @@ export function CommandPalette() {
           input: text,
           output: (
             <ul className="palette-help">
-              {commands.map((c) => (
+              {availableCommands().map((c) => (
                 <li key={c.name}>
                   <span className="palette-name">{c.name}</span>
                   <span>{c.help}</span>

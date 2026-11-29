@@ -2258,6 +2258,10 @@ p.work-item {
 }
 
 /* ---------- Konami code: glasses and flash ---------- */
+/* Quick taps on the avatar or the terminal over it must not zoom the page. */
+.avatar-zone {
+  touch-action: manipulation;
+}
 .avatar-glasses {
   display: none;
 }
