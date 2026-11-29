@@ -16,6 +16,8 @@ export function ScrollEffects() {
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // The speed boost does work on every frame of a scroll, so only devices with a mouse get it.
+      const boost = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       const tracks = document.querySelectorAll<HTMLElement>('.marquee-track');
       let lastY = window.scrollY;
       let lastTime = performance.now();
@@ -51,8 +53,10 @@ export function ScrollEffects() {
         const speed = Math.abs(window.scrollY - lastY) / Math.max(16, now - lastTime); // px per ms
         lastY = window.scrollY;
         lastTime = now;
-        target = Math.max(target, 1 + Math.min(MAX_BOOST, speed * 1.5));
-        if (!frame) frame = requestAnimationFrame(tick);
+        if (boost) {
+          target = Math.max(target, 1 + Math.min(MAX_BOOST, speed * 1.5));
+          if (!frame) frame = requestAnimationFrame(tick);
+        }
         drawProgress();
       };
 

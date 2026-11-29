@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { MobileMenu } from './MobileMenu';
 import { TransitionLink as Link } from './PageTransition';
 import { TerminalButton } from './TerminalButton';
 import { ThemeToggle } from './ThemeToggle';
@@ -30,6 +31,7 @@ export function Header() {
           </nav>
           <TerminalButton />
           <ThemeToggle />
+          <MobileMenu />
         </div>
       </div>
     </header>

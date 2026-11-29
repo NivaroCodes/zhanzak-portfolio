@@ -24,14 +24,18 @@ export function EventPhotos({ photos }: { photos: EventPhoto[] }) {
                   width={24}
                   height={Math.round((24 * photo.height) / photo.width)}
                 />
-                <img
-                  className="polaroid-full"
-                  src={photo.src}
-                  alt={photo.alt}
-                  width={photo.width}
-                  height={photo.height}
-                  loading="lazy"
-                />
+                {/* Small screens get a 720px copy (scripts/make-event-photos.mjs). */}
+                <picture>
+                  <source media="(max-width: 820px)" srcSet={photo.src.replace(/\.webp$/, '-720.webp')} />
+                  <img
+                    className="polaroid-full"
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    loading="lazy"
+                  />
+                </picture>
                 <span className="polaroid-scan" aria-hidden="true" />
               </div>
             </div>

@@ -11,6 +11,7 @@ const originals = process.argv[2] ?? 'C:/Projects/forums';
 const output = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'events');
 
 const MAX_WIDTH = 1600;
+const SMALL_WIDTH = 720; // the "-720" file, for screens up to 820px (components/EventPhotos.tsx)
 const PIXEL_WIDTH = 24; // the "-pixel" file of the reveal, as on the certificate cards
 
 const photo = (n) => `photo_${n}_2026-11-28_19-29-21.jpg`;
@@ -48,6 +49,8 @@ for (const [slug, numbers] of Object.entries(PHOTOS)) {
     const source = path.join(originals, photo(n));
     const full = sharp(source).rotate().resize({ width: MAX_WIDTH, withoutEnlargement: true }).webp({ quality: 78 });
     await save(path.join(folder, `photo-${n}.webp`), full);
+    const small = sharp(source).rotate().resize({ width: SMALL_WIDTH, withoutEnlargement: true }).webp({ quality: 78 });
+    await save(path.join(folder, `photo-${n}-720.webp`), small);
     const pixel = sharp(source).rotate().resize({ width: PIXEL_WIDTH }).webp({ quality: 90 });
     await save(path.join(folder, `photo-${n}-pixel.webp`), pixel);
   }

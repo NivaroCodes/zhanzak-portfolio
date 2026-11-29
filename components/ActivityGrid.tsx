@@ -78,6 +78,8 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
     const scroller = scrollerRef.current;
     if (!grid || !scroller || !('IntersectionObserver' in window)) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // 365 animations at once are too heavy for most touch devices, so they get the finished grid.
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     grid.classList.add('is-armed');
     // The scroller is observed, because the grid itself can be much wider than the screen.

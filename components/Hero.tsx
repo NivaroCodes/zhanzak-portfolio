@@ -27,18 +27,14 @@ export function Hero() {
         .from('[data-hero-item]', { y: 20, opacity: 0, stagger: 0.08, duration: 0.6 }, '-=0.5')
         .from('[data-hero-avatar]', { scale: 0.7, opacity: 0, duration: 0.9, ease: 'back.out(1.6)' }, '-=0.9');
 
-      // Idle bob for the avatar
-      const bob = gsap.to('[data-hero-avatar-inner]', {
-        y: -12,
-        duration: 1.4,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
-
-      // Pointer tilt, only on fine pointers (mouse)
+      // Idle bob and pointer tilt, only on fine pointers (mouse). The bob runs on every frame.
       const frame = root.querySelector<HTMLElement>('[data-hero-avatar-inner]');
       const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      // Idle bob for the avatar
+      const bob = finePointer
+        ? gsap.to('[data-hero-avatar-inner]', { y: -12, duration: 1.4, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+        : undefined;
+
       let onMove: ((e: PointerEvent) => void) | undefined;
       let onLeave: (() => void) | undefined;
 
@@ -64,7 +60,7 @@ export function Hero() {
       }
 
       return () => {
-        bob.kill();
+        bob?.kill();
         if (onMove) root.removeEventListener('pointermove', onMove);
         if (onLeave) root.removeEventListener('pointerleave', onLeave);
       };

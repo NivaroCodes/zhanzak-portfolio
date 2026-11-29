@@ -371,16 +371,21 @@ export function OrbitSystem(props: Props) {
           },
         };
 
-        gsap.fromTo(
-          tilt,
-          { angle: TILT_FROM },
-          {
-            angle: TILT_TO,
-            ease: 'none',
-            onUpdate: render,
-            scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
-          },
-        );
+        // The tilt follows the scroll only with a mouse. Elsewhere it stays in the middle of its range.
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          gsap.fromTo(
+            tilt,
+            { angle: TILT_FROM },
+            {
+              angle: TILT_TO,
+              ease: 'none',
+              onUpdate: render,
+              scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
+            },
+          );
+        } else {
+          tilt.angle = (TILT_FROM + TILT_TO) / 2;
+        }
 
         // Halos: Spotify tracks breathe, file tracks follow the equalizer.
         const halos = satelliteRefs.current.map((el) => el?.querySelector<HTMLElement>('.satellite-halo') ?? null);
