@@ -19,7 +19,7 @@ export function TrackCover({ track, url, className = '', style }: Props) {
       {!ready ? null : url && !broken ? (
         // A plain img: the address is only known in the browser, and Spotify serves it at 300px.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" draggable={false} onError={() => setBroken(true)} />
+        <img src={url} alt="" width={300} height={300} draggable={false} onError={() => setBroken(true)} />
       ) : (
         // The slug picks the colour and the pattern of the tile, so each track keeps its own.
         <PixelTile slug={track.kind === 'spotify' ? track.spotifyTrackId : track.src} title={track.title} />

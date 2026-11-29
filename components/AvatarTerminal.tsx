@@ -197,6 +197,18 @@ export function AvatarTerminal({ children }: { children: ReactNode }) {
       {/* A keyboard user who tabs to a link sees the whole text at once. */}
       <div id="avatar-terminal" className="term" hidden={!open} onFocus={() => setTyped(TOTAL)}>
         <span className="term-title">SYSTEM // ZHANZAK</span>
+        {/* Small and touch screens only (see the CSS): there is no hover to leave. */}
+        <button
+          type="button"
+          className="term-close"
+          aria-label="Close developer info"
+          onClick={() => {
+            triggerRef.current?.focus({ preventScroll: true });
+            setOpen(false);
+          }}
+        >
+          ✕
+        </button>
         {/* Only this part scrolls, so the title, the scan line and the corners stay on the frame. */}
         <div className="term-body" tabIndex={0} role="group" aria-label="Developer info">
           <TerminalText typed={typed} />

@@ -15,7 +15,8 @@ export function Marquee() {
               <div className="marquee-half" key={half}>
                 {Array.from({ length: COPIES }, (_, copy) =>
                   items.map((item) => (
-                    <span className="marquee-item" key={`${copy}-${item.text}`}>
+                    // Phones show the first copy only (see the CSS).
+                    <span className="marquee-item" data-extra={copy ? '' : undefined} key={`${copy}-${item.text}`}>
                       <SetIcon name={item.icon} size={20} />
                       <span>{item.text}</span>
                       <SetIcon name="star" size={12} className="marquee-separator" />
