@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { AvatarTerminal } from './AvatarTerminal';
 import { PixelAvatar } from './PixelAvatar';
+import { AvatarBubble } from './AvatarBubble';
 import { RoleTypewriter } from './RoleTypewriter';
 import { StatusBadge } from './StatusBadge';
 import { profile } from '../lib/content';
@@ -100,9 +101,11 @@ export function Hero() {
 
         <AvatarTerminal>
           <div className="avatar-frame" data-hero-avatar>
+            <span className="avatar-label" aria-hidden="true">ZM.exe</span>
             <div className="avatar-inner" data-hero-avatar-inner>
               <PixelAvatar />
             </div>
+            <AvatarBubble />
           </div>
         </AvatarTerminal>
       </div>
