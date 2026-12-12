@@ -287,6 +287,27 @@ export const certificates: Certificate[] = [
     dates: '14–15 Nov 2026',
     thumb: '/certificates/thumbs/nasa-space-apps-2026.webp',
   },
+  {
+    title: 'Christmas Hackathon 2026, ChristmasGame case',
+    event: 'Christmas Hackathon · Nutcracker: Snow Solves Everything',
+    year: 2026,
+    role: 'Game core lead',
+    case: 'Build a Christmas-themed game in 56 hours, with snow as a core mechanic rather than decoration.',
+    contribution: [
+      'Built the turn-based game core: the game scene, grid layout, a fixed turn-phase order, and level loading with wave spawning.',
+      'Wrote the scoring module and a solver that finds winning move sequences for each level.',
+      'Rebuilt the game loop into real time with a player-controlled Nutcracker, a fixed-step tick and cursor aiming.',
+      'Fixed audio and touch input, and packaged the game as an Android APK with Capacitor.',
+    ],
+    result: 'Participation. The project was presented at the final defence on 6 December 2026.',
+    links: [
+      { label: 'Play in browser', href: 'https://evgeniy1969lee-stack.github.io/Kernel/' },
+      { label: 'GitHub', href: 'https://github.com/evgeniy1969lee-stack/Kernel' },
+      { label: 'Presentation', href: 'https://canva.link/fo2ny8yamnmzskf' },
+    ],
+    file: '/certificates/christmas-hackathon-2026.pdf',
+    dates: '4–6 Dec 2026',
+  },
 ];
 
 // The home page teaser. Keep it to two sentences.
