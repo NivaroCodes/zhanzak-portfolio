@@ -1,0 +1,23 @@
+name: Refresh GitHub contributions
+
+# Triggers a fresh Vercel production build every day.
+# The build runs scripts/fetch-github-contributions.mjs, which updates the COMMIT LOG panel.
+
+on:
+  schedule:
+    - cron: '0 3 * * *' # 03:00 UTC, which is 08:00 in Asia/Qyzylorda
+  workflow_dispatch:
+
+jobs:
+  deploy-hook:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel deploy
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "VERCEL_DEPLOY_HOOK secret is not set"
+            exit 1
+          fi
+          curl -fsS -X POST "$HOOK" -o /dev/null
