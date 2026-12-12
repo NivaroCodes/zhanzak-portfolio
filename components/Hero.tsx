@@ -96,6 +96,9 @@ export function Hero() {
             <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">
               LinkedIn
             </a>
+            <a className="btn" href="/Zhanzak_Muhammed_CV.pdf" download>
+              Download CV
+            </a>
           </div>
         </div>
 

@@ -8,6 +8,7 @@ import { Konami } from '../components/Konami';
 import { PageTransition, TransitionProvider } from '../components/PageTransition';
 import { ScrollEffects } from '../components/ScrollEffects';
 import { TabBar } from '../components/TabBar';
+import { profile } from '../lib/content';
 import './globals.css';
 
 // Fonts are loaded from Google Fonts in the browser, so the build does not need network access.
@@ -25,6 +26,17 @@ const THEME_SCRIPT =
 const BOOT_SCRIPT =
   "try{if(!sessionStorage.getItem('booted')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.dataset.boot='pending';setTimeout(function(){if(d.dataset.boot){delete d.dataset.boot;dispatchEvent(new Event('boot:done'))}},8000)}}catch(e){}";
 
+// Structured data for search engines: who the site is about.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.zhanzak.space';
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  url: SITE_URL,
+  jobTitle: profile.roles,
+  sameAs: [profile.linkedin, 'https://github.com/NivaroCodes'],
+};
+
 export const metadata: Metadata = {
   // Social preview links need the full address of the site. Set NEXT_PUBLIC_SITE_URL, with "https://".
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://example.com'),
@@ -41,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href={FONTS_HREF} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
