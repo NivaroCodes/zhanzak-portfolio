@@ -4491,3 +4491,54 @@ p.work-item {
     display: none !important;
   }
 }
+
+/* ---------- Journey timeline (Events page) ---------- */
+.journey {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 28px;
+  border-left: 3px solid var(--line);
+}
+.journey-item {
+  position: relative;
+  padding: 0 0 28px;
+}
+.journey-item::before {
+  content: '';
+  position: absolute;
+  left: -40px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border: 3px solid var(--line);
+}
+.journey-year {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--accent);
+}
+.journey-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.journey-title {
+  display: inline-block;
+  margin-top: 6px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.journey-meta {
+  margin: 4px 0 0;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.journey-kind--hackathon {
+  background: var(--accent);
+  color: #fff;
+}

@@ -210,6 +210,8 @@ export type Certificate = {
   icon?: IconName;
   // The event dates as shown on the certificate, for example "30–31 Oct 2026".
   dates?: string;
+  // ISO start date, for example "2026-10-30". Used by the Journey timeline on the Events page.
+  startDate?: string;
   // The 640px artwork made by scripts/make-cert-thumbs.mjs. Its "-pixel" file must sit beside it.
   thumb?: string;
 };
@@ -238,6 +240,7 @@ export const certificates: Certificate[] = [
     ],
     file: '/certificates/decentrathon-6.pdf',
     dates: '30–31 Oct 2026',
+    startDate: '2026-10-30',
     thumb: '/certificates/thumbs/decentrathon-6.webp',
   },
   {
@@ -261,6 +264,7 @@ export const certificates: Certificate[] = [
     ],
     file: '/certificates/genesis-2026.png',
     dates: '19–29 Nov 2026, Astana',
+    startDate: '2026-11-19',
     thumb: '/certificates/thumbs/genesis-2026.webp',
   },
   {
@@ -285,6 +289,7 @@ export const certificates: Certificate[] = [
     ],
     file: '/certificates/nasa-space-apps-2026.png',
     dates: '14–15 Nov 2026',
+    startDate: '2026-11-14',
     thumb: '/certificates/thumbs/nasa-space-apps-2026.webp',
   },
   {
@@ -307,6 +312,7 @@ export const certificates: Certificate[] = [
     ],
     file: '/certificates/christmas-hackathon-2026.pdf',
     dates: '4–6 Dec 2026',
+    startDate: '2026-12-04',
     thumb: '/certificates/thumbs/christmas-hackathon-2026.webp',
   },
 ];
