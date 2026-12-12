@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ContactForm } from '../../components/ContactForm';
 import { SocialIcon } from '../../components/SocialIcon';
 import { profile, socials } from '../../lib/content';
 
@@ -10,6 +11,7 @@ export default function ContactPage() {
   return (
     <div className="container page-wrap">
       <h1 className="block-title page-title">Contact</h1>
+      <ContactForm />
       <ul className="social-grid">
         {socials.map((social, i) => (
           <li key={social.key}>

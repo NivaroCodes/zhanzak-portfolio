@@ -4542,3 +4542,58 @@ p.work-item {
   background: var(--accent);
   color: #fff;
 }
+
+/* ---------- Contact form ---------- */
+.contact-form-wrap {
+  margin: 0 0 48px;
+}
+.contact-form {
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+}
+.contact-field {
+  display: grid;
+  gap: 6px;
+}
+.contact-field label {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 18px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 3px solid var(--line);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--line);
+}
+.contact-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.contact-field input:focus-visible,
+.contact-field textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.contact-field input:user-invalid,
+.contact-field textarea:user-invalid {
+  border-color: var(--accent);
+}
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.contact-status {
+  min-height: 1.5em;
+  margin: 14px 0 0;
+}
