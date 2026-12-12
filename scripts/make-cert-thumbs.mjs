@@ -24,6 +24,8 @@ const SOURCES = [
   { name: 'genesis-2026', file: 'genesis-2026.png', crop: { left: 1644, top: 1053, width: 708, height: 398 } },
   // The galaxy. The event logo is to the lower left of it.
   { name: 'nasa-space-apps-2026', file: 'nasa-space-apps-2026.png', crop: { left: 285, top: 10, width: 480, height: 270 } },
+  // The green 3D shapes on the right panel, clear of the name, signatures and the blue stamp.
+  { name: 'christmas-hackathon-2026', file: 'christmas-hackathon-2026.pdf', crop: { left: 748, top: 300, width: 452, height: 254 } },
 ];
 
 const SIZES = [

@@ -307,6 +307,7 @@ export const certificates: Certificate[] = [
     ],
     file: '/certificates/christmas-hackathon-2026.pdf',
     dates: '4–6 Dec 2026',
+    thumb: '/certificates/thumbs/christmas-hackathon-2026.webp',
   },
 ];
 
