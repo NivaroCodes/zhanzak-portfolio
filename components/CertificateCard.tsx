@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent } from 'react';
 import type { Certificate } from '../lib/content';
 import { SetIcon } from '../lib/pixelIcon';
@@ -80,7 +81,7 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
                       width={24}
                       height={14}
                     />
-                    <img className="cert-art-full" src={thumb} alt="" width={640} height={360} />
+                    <Image className="cert-art-full" src={thumb} alt="" width={640} height={360} sizes="(max-width: 640px) 100vw, 640px" unoptimized />
                   </>
                 ) : icon && !badgeImage ? (
                   <SetIcon name={icon} size={64} />
@@ -116,7 +117,7 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
           </button>
         </div>
         {/* Lazy: an image in a closed dialog loads only when the dialog opens. */}
-        {thumb ? <img className="cert-dialog-art" src={thumb} alt="" width={640} height={360} loading="lazy" /> : null}
+        {thumb ? <Image className="cert-dialog-art" src={thumb} alt="" width={640} height={360} loading="lazy" unoptimized /> : null}
         <div className="cert-dialog-body">
           <h2 id={titleId}>{title}</h2>
           <p className="cert-dialog-date">{date}</p>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import Image from 'next/image';
 import type { EventEntry } from '../lib/content';
 import { formatEventDate } from '../lib/eventDate';
 import { useRevealOnce } from '../lib/useRevealOnce';
@@ -13,7 +14,7 @@ export function TicketStub({ event, ticket }: { event: EventEntry; ticket: NonNu
   return (
     <div className="ticket" ref={ref}>
       <div className="ticket-art" data-reveal-item="">
-        <img src={ticket.image} alt={ticket.alt} width={ticket.width} height={ticket.height} />
+        <Image src={ticket.image} alt={ticket.alt} width={ticket.width} height={ticket.height} unoptimized />
         <span className="ticket-cover" aria-hidden="true" />
         <span className="ticket-scan" aria-hidden="true" />
       </div>
