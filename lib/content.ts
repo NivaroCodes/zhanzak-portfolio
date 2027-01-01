@@ -24,7 +24,7 @@ export const socials: { key: SocialKey; label: string; handle: string; href: str
     handle: '/in/muhammed-zhanzak-1589883ba',
     href: 'https://www.linkedin.com/in/muhammed-zhanzak-1589883ba/',
   },
-  { key: 'instagram', label: 'Instagram', handle: '@nivaro_codes', href: 'https://instagram.com/nivaro_codes' },
+  { key: 'instagram', label: 'Instagram', handle: '@2ucksec', href: 'https://www.instagram.com/2ucksec' },
   { key: 'telegram', label: 'Telegram', handle: '@software_scientist', href: 'https://t.me/software_scientist' },
   { key: 'github', label: 'GitHub', handle: 'NivaroCodes', href: 'https://github.com/NivaroCodes' },
   { key: 'x', label: 'X', handle: '@NivaroCodes', href: 'https://x.com/NivaroCodes' },
