@@ -821,6 +821,18 @@ p.work-item {
 .detail-section .tag-list {
   margin-top: 0;
 }
+.detail-preview {
+  margin: 20px 0 0;
+  border: 3px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.detail-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .side-index {
   display: none;
 }

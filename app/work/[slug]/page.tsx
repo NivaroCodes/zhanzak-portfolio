@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -25,7 +26,26 @@ export default async function ProjectPage({ params }: Props) {
   if (!project) notFound();
 
   const sections: { id: string; label: string; content: ReactNode }[] = [
-    { id: 'summary', label: 'Summary', content: <p>{project.summary}</p> },
+    {
+      id: 'summary',
+      label: 'Summary',
+      content: (
+        <>
+          <p>{project.summary}</p>
+          {project.previewImage ? (
+            <figure className="detail-preview">
+              <Image
+                src={project.previewImage}
+                alt={`${project.title} application preview`}
+                width={1280}
+                height={721}
+                unoptimized
+              />
+            </figure>
+          ) : null}
+        </>
+      ),
+    },
     { id: 'overview', label: 'Overview', content: <p>{project.problem}</p> },
     {
       id: 'how-it-works',

@@ -107,6 +107,8 @@ export type Project = {
   stack: Stack[];
   // A path in public/projects/, for example "/projects/blue.png". Empty shows a pixel tile.
   coverImage?: string;
+  // Optional screenshot shown below the Summary section on the project page.
+  previewImage?: string;
   summary: string;
   problem: string;
   // A string shows as a paragraph. A list shows as numbered steps.
@@ -184,6 +186,33 @@ export const projects: Project[] = [
     links: [
       { label: 'GitHub', href: 'https://github.com/NivaroCodes/Mirror' },
       { label: 'Demo', href: 'https://mirror-six-snowy.vercel.app' },
+    ],
+  },
+  {
+    slug: 'tamyr',
+    title: 'TAMYR',
+    tag: 'Career navigation',
+    stack: ['AI', 'Web'],
+    technologies: ['Next.js', 'React', 'TypeScript', 'Capacitor', 'Node.js', 'PostgreSQL', 'Supabase'],
+    summary:
+      'A career-exploration and local tryout platform helping 9th-grade students in Karaganda reach real opportunities.',
+    problem:
+      'Built for YouthEra Hackathon 2026 (170 registered teams across Kazakhstan). Many teenagers outside major hubs leave not because of salaries alone, but because local career paths and entry requirements are invisible. TAMYR connects short skill preparation to a verified local tryout rather than becoming another course catalog.',
+    approach: [
+      'Academy (12 tracks, 60 chapters, 268 tasks) uses SkillGraph Bayesian estimation and FSRS spaced repetition to assess readiness.',
+      'Opportunity Compiler and Debugger compute feasible routes to local activities or explain exact barriers (E01–E10) when an option is blocked.',
+      'Coordinator dashboard aggregates anonymized demand and runs a capacity-constrained bipartite matching optimizer (up to 8 candidate activities) with data-minimization rules for minors.',
+    ],
+    result:
+      'Built the Web/PWA (Next.js) and Android (React/Vite/Capacitor) clients with shared core and RU/KZ localization, backed by Node/PostgreSQL/Supabase with 15 FORCE RLS tables. Verified the end-to-end demo scenario and compiled an 11-page research and engineering dossier covering VLOAR/OVG metrics, 11 competitor benchmarks, and pilot economics.',
+    role: 'Developer (team project)',
+    note: 'Team Kernel Team · YouthEra Hackathon 2026 (12–14 Dec 2026).',
+    coverImage: '',
+    previewImage: '/projects/tamyr.webp',
+    links: [
+      { label: 'Live prototype', href: 'https://tamyr-youth.vercel.app/' },
+      { label: 'GitHub', href: 'https://github.com/hackathon-kz/youthera-hackathon-2026-480-kernel-team' },
+      { label: 'Presentation', href: 'https://canva.link/5ftssemh1l518n1' },
     ],
   },
 ];
