@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -13,6 +12,7 @@ import {
 } from 'react';
 import { PixelTitle } from './PixelTitle';
 import { whenBooted } from '../lib/boot';
+import initialContributions from '../lib/github-contributions.json';
 import {
   WEEKS,
   buildWeekRows,
@@ -38,13 +38,13 @@ const plural = (count: number, word: string) => `${count.toLocaleString('en-US')
 
 const EMPTY_DATA: ContributionData = { generatedAt: null, years: [], byYear: {} };
 
-export function ActivityGrid({ data: initialRaw }: { data?: ContributionData | null }) {
-  const [data, setData] = useState<ContributionData>(() =>
-    initialRaw && Array.isArray(initialRaw.years) && initialRaw.byYear ? initialRaw : EMPTY_DATA,
-  );
-  const years = useMemo(() => [...data.years].sort((a, b) => b - a), [data.years]);
+export function ActivityGrid({ data: initialRaw = initialContributions as ContributionData }: { data?: ContributionData | null }) {
+  const [liveData, setLiveData] = useState<ContributionData | null>(null);
+  const data = liveData ?? (initialRaw && Array.isArray(initialRaw.years) && initialRaw.byYear ? initialRaw : EMPTY_DATA);
+  const years = [...data.years].sort((a, b) => b - a);
   const currentYear = years[0] ?? new Date().getUTCFullYear();
-  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
+  const [pickedYear, setPickedYear] = useState<number | null>(null);
+  const selectedYear = pickedYear !== null && data.byYear[String(pickedYear)] ? pickedYear : currentYear;
   const [isLive, setIsLive] = useState(false);
 
   const activeEntry: YearContributions | undefined = data.byYear[String(selectedYear)] ?? data.byYear[String(currentYear)];
@@ -58,49 +58,52 @@ export function ActivityGrid({ data: initialRaw }: { data?: ContributionData | n
   useEffect(() => setToday(new Date().toISOString().slice(0, 10)), []);
 
   // Hydrate all years from the live API on mount, and keep the current year fresh.
-  const refreshAll = useCallback(async () => {
-    try {
-      const res = await fetch('/api/contributions', { cache: 'no-store' });
-      if (!res.ok) return;
-      const fresh = (await res.json()) as ContributionData;
-      if (fresh && Array.isArray(fresh.years) && fresh.years.length > 0 && fresh.byYear) {
-        setData(fresh);
-        setIsLive(true);
+  useEffect(() => {
+    let cancelled = false;
+
+    async function refreshAll() {
+      try {
+        const res = await fetch('/api/contributions', { cache: 'no-store' });
+        if (!res.ok) return;
+        const fresh = (await res.json()) as ContributionData;
+        if (!cancelled && fresh && Array.isArray(fresh.years) && fresh.years.length > 0 && fresh.byYear) {
+          setLiveData(fresh);
+          setIsLive(true);
+        }
+      } catch {
+        // Keep existing data silently if offline or rate-limited.
       }
-    } catch {
-      // Keep existing data silently if offline or rate-limited.
     }
-  }, []);
 
-  const refreshCurrentYear = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/contributions?year=${currentYear}`, { cache: 'no-store' });
-      if (!res.ok) return;
-      const fresh = (await res.json()) as YearContributions & { generatedAt?: string };
-      if (!fresh?.days?.length) return;
-      setData((prev) => ({
-        ...prev,
-        generatedAt: fresh.generatedAt ?? new Date().toISOString(),
-        byYear: {
-          ...prev.byYear,
-          [String(currentYear)]: {
-            year: currentYear,
-            totalContributions: fresh.totalContributions,
-            days: fresh.days,
-          },
-        },
-      }));
-      setIsLive(true);
-    } catch {
-      // Keep existing data silently.
+    async function refreshCurrentYear() {
+      try {
+        const res = await fetch(`/api/contributions?year=${currentYear}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const fresh = (await res.json()) as YearContributions & { generatedAt?: string };
+        if (cancelled || !fresh?.days?.length) return;
+        setLiveData((prev) => {
+          const base = prev ?? data;
+          return {
+            ...base,
+            generatedAt: fresh.generatedAt ?? new Date().toISOString(),
+            byYear: {
+              ...base.byYear,
+              [String(currentYear)]: {
+                year: currentYear,
+                totalContributions: fresh.totalContributions,
+                days: fresh.days,
+              },
+            },
+          };
+        });
+        setIsLive(true);
+      } catch {
+        // Keep existing data silently.
+      }
     }
-  }, [currentYear]);
 
-  useEffect(() => {
     refreshAll();
-  }, [refreshAll]);
 
-  useEffect(() => {
     const interval = window.setInterval(() => {
       if (document.visibilityState === 'visible') refreshCurrentYear();
     }, LIVE_REFRESH_MS);
@@ -111,10 +114,11 @@ export function ActivityGrid({ data: initialRaw }: { data?: ContributionData | n
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
+      cancelled = true;
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [refreshCurrentYear]);
+  }, [currentYear]);
 
   const model = useMemo(() => {
     const rows = buildWeekRows(days);
@@ -137,10 +141,10 @@ export function ActivityGrid({ data: initialRaw }: { data?: ContributionData | n
   const tooltipRef = useRef<HTMLDivElement>(null);
   const skipFocusOpen = useRef(false);
 
-  const defaultCursor = useMemo(() => {
-    if (isCurrentYear && today && model.byDate.has(today)) return today;
-    return days.reduce((last, day) => (day.date > last ? day.date : last), '');
-  }, [days, isCurrentYear, model.byDate, today]);
+  const defaultCursor =
+    isCurrentYear && today && model.byDate.has(today)
+      ? today
+      : days.reduce((last, day) => (day.date > last ? day.date : last), '');
 
   const [cursor, setCursor] = useState(defaultCursor);
   const [open, setOpen] = useState<string | null>(null);
@@ -304,7 +308,7 @@ export function ActivityGrid({ data: initialRaw }: { data?: ContributionData | n
                   role="tab"
                   aria-selected={active}
                   className={`activity-year-btn pixel${active ? ' is-active' : ''}`}
-                  onClick={() => setSelectedYear(year)}
+                  onClick={() => setPickedYear(year)}
                   title={`${yearTotal.toLocaleString('en-US')} contributions in ${year}`}
                 >
                   {year === currentYear ? <span className="activity-live-dot" aria-hidden="true" /> : null}

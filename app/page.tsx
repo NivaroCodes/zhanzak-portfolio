@@ -8,7 +8,6 @@ import { PixelTitle } from '../components/PixelTitle';
 import { ProjectCard } from '../components/ProjectCard';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { about, achievements, projects } from '../lib/content';
-import contributions from '../lib/github-contributions.json';
 
 export const metadata: Metadata = {
   title: 'Zhanzak Muhammed — Software & AI Engineer',
@@ -55,7 +54,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <ActivityGrid data={contributions} />
+      <ActivityGrid />
 
       <section className="block">
         <div className="container">
