@@ -1,5 +1,5 @@
 import { PixelIcon } from '../lib/pixelIcon';
-import { PROJECT_BLUE, PROJECT_MIRROR, PROJECT_ROAD } from '../lib/pixelMasks';
+import { PROJECT_BLUE, PROJECT_MIRROR, PROJECT_ROAD, PROJECT_TAMYR } from '../lib/pixelMasks';
 import { projects } from '../lib/content';
 import { ProjectCover } from './ProjectCover';
 
@@ -16,6 +16,7 @@ const ICONS: Record<string, Icon> = {
   },
   // The glass stays pale pink in both themes (--accent-soft is dark in the dark theme).
   mirror: { mask: PROJECT_MIRROR, color: 'var(--accent)', colors: { p: '#ffc2d9', w: '#ffffff' } },
+  tamyr: { mask: PROJECT_TAMYR, color: '#4f46e5', colors: { b: '#60a5fa', w: '#e0e7ff' } },
 };
 
 export const hasProjectIcon = (slug: string) => Object.keys(ICONS).includes(slug);

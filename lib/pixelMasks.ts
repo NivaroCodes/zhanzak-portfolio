@@ -686,6 +686,26 @@ export const PROJECT_MIRROR: string[] = [
   '................',
 ];
 
+// Tamyr ("root" in Kazakh): droplet seed with branching roots. "#" indigo, "b" bright blue, "w" highlight.
+export const PROJECT_TAMYR: string[] = [
+  '................',
+  '.......##.......',
+  '......#wb#......',
+  '.....#wbbb#.....',
+  '.....#bbbb#.....',
+  '.....######.....',
+  '......####......',
+  '.......##.......',
+  '....bb.##.bb....',
+  '...b..####..b...',
+  '..w..##..##..w..',
+  '....#..##..#....',
+  '...b..#..#..b...',
+  '..w..b....b..w..',
+  '.....w....w.....',
+  '................',
+];
+
 // Emblems of the /events pages: "#" is the event colour, "a" its accent and "w" white.
 // Original drawings, not the logos of the events or their organizers. The colours are in lib/content.ts.
 export type EventEmblem = 'network' | 'robot' | 'sprout';
