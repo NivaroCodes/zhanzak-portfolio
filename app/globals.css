@@ -3414,6 +3414,111 @@ p.work-item {
 }
 
 /* ---------- Home: GitHub activity grid. Only opacity is animated. ---------- */
+.activity-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 24px;
+}
+.activity-head .section-title,
+.activity-head h2 {
+  margin-bottom: 0;
+}
+.activity-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.activity-year-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 3px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--line);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.activity-year-btn:hover {
+  transform: translate(-1px, -1px);
+}
+.activity-year-btn.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+.activity-year-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.activity-live-dot {
+  width: 7px;
+  height: 7px;
+  background: #2fbf7a;
+  box-shadow: 0 0 6px #2fbf7a;
+}
+.activity-year-btn.is-active .activity-live-dot {
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+}
+.activity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 4px 12px;
+  font-size: 15px;
+}
+.activity-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.activity-summary strong {
+  color: var(--accent);
+  font-size: 12px;
+}
+.activity-live-tag {
+  padding: 2px 6px;
+  border: 2px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 8px;
+  line-height: 1.4;
+}
+.activity-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.activity-legend-cell {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background: var(--level-0);
+}
+.activity-legend-cell[data-level='1'] {
+  background: var(--level-1);
+}
+.activity-legend-cell[data-level='2'] {
+  background: var(--level-2);
+}
+.activity-legend-cell[data-level='3'] {
+  background: var(--level-3);
+}
+.activity-legend-cell[data-level='4'] {
+  background: var(--level-4);
+}
 .activity-cursor {
   display: inline-block;
   width: 0.6em;
@@ -3442,7 +3547,7 @@ p.work-item {
 }
 .activity-canvas {
   --gap: 3px;
-  --columns: repeat(53, minmax(0, 1fr));
+  --columns: repeat(var(--weeks, 53), minmax(0, 1fr));
 }
 .activity-months,
 .activity-row {
@@ -3490,6 +3595,9 @@ p.work-item {
 .activity-cell[data-level='4'] {
   background: var(--level-4);
   box-shadow: inset 0 0 0 2px var(--level-4-highlight);
+}
+.activity-cell[data-future] {
+  opacity: 0.42;
 }
 .activity-cell:focus-visible {
   outline: 2px solid var(--ink);
@@ -3621,7 +3729,7 @@ p.work-item {
 @media (max-width: 639.98px) {
   .activity-canvas {
     --gap: 3px;
-    --columns: repeat(53, 14px);
+    --columns: repeat(var(--weeks, 53), 14px);
     width: max-content;
   }
   .activity-stats {

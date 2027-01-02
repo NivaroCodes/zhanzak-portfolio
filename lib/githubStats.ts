@@ -1,18 +1,27 @@
-// Pure functions over the data in lib/github-contributions.json.
+// Pure functions over the data in lib/github-contributions.json and /api/contributions.
 // A date is a "YYYY-MM-DD" string. All date math is in UTC, so every machine gets the same result.
 
 export type ContributionDay = { date: string; count: number };
 
-export type ContributionData = {
-  generatedAt: string | null; // null until the fetch script has run with a token
+export type YearContributions = {
+  year: number;
   totalContributions: number;
   days: ContributionDay[];
+};
+
+export type ContributionData = {
+  generatedAt: string | null;
+  years: number[];
+  byYear: Record<string, YearContributions>;
+  totalContributions?: number;
+  days?: ContributionDay[];
 };
 
 export type StreakPosition = { position: number; length: number };
 
 export type GitHubStats = {
   total: number;
+  activeDays: number;
   currentStreak: number;
   longestStreak: number;
   busiestDay: ContributionDay | null;
@@ -85,6 +94,7 @@ export function busiestDay(days: readonly ContributionDay[]): ContributionDay | 
 export function computeStats(days: readonly ContributionDay[], today: string): GitHubStats {
   return {
     total: totalContributions(days),
+    activeDays: days.filter((day) => day.count > 0).length,
     currentStreak: currentStreak(days, today),
     longestStreak: longestStreak(days),
     busiestDay: busiestDay(days),
@@ -102,18 +112,25 @@ export function createLevelScale(days: readonly ContributionDay[]): (count: numb
   return (count) => (count <= 0 ? 0 : 1 + limits.filter((limit) => count > limit).length);
 }
 
-// 7 rows (Sunday to Saturday) by 53 columns (weeks). A null cell has no day in the data.
+// 7 rows (Sunday to Saturday) by 53 (or 54) columns (weeks). A null cell has no day in the data.
 export function buildWeekRows(days: readonly ContributionDay[]): (ContributionDay | null)[][] {
-  const rows = Array.from({ length: 7 }, () => Array<ContributionDay | null>(WEEKS).fill(null));
   const sorted = sortByDate(days);
-  if (!sorted.length) return rows;
+  if (!sorted.length) {
+    return Array.from({ length: 7 }, () => Array<ContributionDay | null>(WEEKS).fill(null));
+  }
 
+  const first = sorted[0].date;
   const last = sorted[sorted.length - 1].date;
-  // The Sunday of the first column. The last day is always in the last column.
-  const start = addDays(last, -weekday(last) - (WEEKS - 1) * 7);
+  const start = addDays(first, -weekday(first));
+  const cols = Math.max(WEEKS, Math.floor((toTime(last) - toTime(start)) / (7 * DAY_MS)) + 1);
+  const rows = Array.from({ length: 7 }, () => Array<ContributionDay | null>(cols).fill(null));
+
   for (const day of sorted) {
     const offset = Math.round((toTime(day.date) - toTime(start)) / DAY_MS);
-    if (offset >= 0) rows[offset % 7][Math.floor(offset / 7)] = day;
+    if (offset >= 0) {
+      const col = Math.floor(offset / 7);
+      if (col < cols) rows[offset % 7][col] = day;
+    }
   }
   return rows;
 }
@@ -127,9 +144,10 @@ export const formatDate = (date: string) => `${monthName(date)} ${Number(date.sl
 
 // A label goes above the first column of each month.
 export function monthLabels(rows: (ContributionDay | null)[][]): { column: number; text: string }[] {
+  const cols = rows[0]?.length ?? WEEKS;
   const labels: { column: number; text: string }[] = [];
   let previous = '';
-  for (let column = 0; column < WEEKS; column++) {
+  for (let column = 0; column < cols; column++) {
     const first = rows.map((row) => row[column]).find((day) => day !== null);
     if (!first) continue;
     const month = first.date.slice(0, 7);
@@ -139,6 +157,6 @@ export function monthLabels(rows: (ContributionDay | null)[][]): { column: numbe
   // A short first or last month would print its label over its neighbour, or past the grid.
   return labels.filter((label, i) => {
     const next = labels[i + 1];
-    return label.column <= WEEKS - 3 && (!next || next.column - label.column >= 3);
+    return label.column <= cols - 3 && (!next || next.column - label.column >= 3);
   });
 }

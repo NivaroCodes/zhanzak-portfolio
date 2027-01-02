@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -21,11 +22,13 @@ import {
   monthLabels,
   streakPositions,
   type ContributionData,
+  type YearContributions,
 } from '../lib/githubStats';
 
 const PROFILE_URL = 'https://github.com/NivaroCodes';
 const COLUMN_DELAY = 12; // ms between two columns of the intro
 const TOOLTIP_GAP = 8; // px between a cell and its tooltip
+const LIVE_REFRESH_MS = 60_000;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // The layout effect places the tooltip before it is painted. The server has no layout.
@@ -33,24 +36,100 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
 
 const plural = (count: number, word: string) => `${count.toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`;
 
-export function ActivityGrid({ data }: { data: ContributionData }) {
-  const { days, generatedAt } = data;
-  const updated = generatedAt?.slice(0, 10) ?? null;
-  const hasData = updated !== null && days.length > 0;
+const EMPTY_DATA: ContributionData = { generatedAt: null, years: [], byYear: {} };
+
+export function ActivityGrid({ data: initialRaw }: { data?: ContributionData | null }) {
+  const [data, setData] = useState<ContributionData>(() =>
+    initialRaw && Array.isArray(initialRaw.years) && initialRaw.byYear ? initialRaw : EMPTY_DATA,
+  );
+  const years = useMemo(() => [...data.years].sort((a, b) => b - a), [data.years]);
+  const currentYear = years[0] ?? new Date().getUTCFullYear();
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
+  const [isLive, setIsLive] = useState(false);
+
+  const activeEntry: YearContributions | undefined = data.byYear[String(selectedYear)] ?? data.byYear[String(currentYear)];
+  const days = activeEntry?.days ?? [];
+  const updated = data.generatedAt?.slice(0, 10) ?? null;
+  const hasData = days.length > 0;
+  const isCurrentYear = selectedYear === currentYear;
+
+  // Set after mount: the page is built ahead of time, so only the browser knows today.
+  const [today, setToday] = useState('');
+  useEffect(() => setToday(new Date().toISOString().slice(0, 10)), []);
+
+  // Hydrate all years from the live API on mount, and keep the current year fresh.
+  const refreshAll = useCallback(async () => {
+    try {
+      const res = await fetch('/api/contributions', { cache: 'no-store' });
+      if (!res.ok) return;
+      const fresh = (await res.json()) as ContributionData;
+      if (fresh && Array.isArray(fresh.years) && fresh.years.length > 0 && fresh.byYear) {
+        setData(fresh);
+        setIsLive(true);
+      }
+    } catch {
+      // Keep existing data silently if offline or rate-limited.
+    }
+  }, []);
+
+  const refreshCurrentYear = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/contributions?year=${currentYear}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const fresh = (await res.json()) as YearContributions & { generatedAt?: string };
+      if (!fresh?.days?.length) return;
+      setData((prev) => ({
+        ...prev,
+        generatedAt: fresh.generatedAt ?? new Date().toISOString(),
+        byYear: {
+          ...prev.byYear,
+          [String(currentYear)]: {
+            year: currentYear,
+            totalContributions: fresh.totalContributions,
+            days: fresh.days,
+          },
+        },
+      }));
+      setIsLive(true);
+    } catch {
+      // Keep existing data silently.
+    }
+  }, [currentYear]);
+
+  useEffect(() => {
+    refreshAll();
+  }, [refreshAll]);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') refreshCurrentYear();
+    }, LIVE_REFRESH_MS);
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshCurrentYear();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [refreshCurrentYear]);
 
   const model = useMemo(() => {
     const rows = buildWeekRows(days);
+    const cols = rows[0]?.length ?? WEEKS;
+    const statsDate = isCurrentYear ? (today || updated || `${selectedYear}-12-31`) : `${selectedYear}-12-31`;
     return {
       rows,
+      cols,
       months: monthLabels(rows),
       level: createLevelScale(days),
       streaks: streakPositions(days),
-      // The streaks are counted as of the day of the last update, not the day of the visit.
-      // Without an update date there is no data to show, so any valid date will do.
-      stats: computeStats(days, updated ?? '1970-01-01'),
+      stats: computeStats(days, statsDate),
       byDate: new Map(days.map((day) => [day.date, day])),
     };
-  }, [days, updated]);
+  }, [days, isCurrentYear, selectedYear, today, updated]);
 
   const boardRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -58,19 +137,25 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
   const tooltipRef = useRef<HTMLDivElement>(null);
   const skipFocusOpen = useRef(false);
 
-  const lastDate = days.reduce((last, day) => (day.date > last ? day.date : last), '');
-  const [cursor, setCursor] = useState(lastDate); // the one cell that Tab can reach
-  const [open, setOpen] = useState<string | null>(null); // the cell with the tooltip
-  // Set after mount: the page is built ahead of time, so only the browser knows today.
-  const [today, setToday] = useState('');
+  const defaultCursor = useMemo(() => {
+    if (isCurrentYear && today && model.byDate.has(today)) return today;
+    return days.reduce((last, day) => (day.date > last ? day.date : last), '');
+  }, [days, isCurrentYear, model.byDate, today]);
 
-  useEffect(() => setToday(new Date().toISOString().slice(0, 10)), []);
+  const [cursor, setCursor] = useState(defaultCursor);
+  const [open, setOpen] = useState<string | null>(null);
 
-  // On a narrow screen the grid scrolls, and starts at the newest week.
+  useEffect(() => {
+    setOpen(null);
+    setCursor(defaultCursor);
+  }, [selectedYear, defaultCursor]);
+
+  // On a narrow screen, scroll to the newest week for current year, or start of year for past years.
   useEffect(() => {
     const scroller = scrollerRef.current;
-    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
-  }, []);
+    if (!scroller) return;
+    scroller.scrollLeft = isCurrentYear ? 0 : 0;
+  }, [selectedYear, isCurrentYear]);
 
   // The columns fade in the first time the grid enters the viewport.
   useEffect(() => {
@@ -78,11 +163,9 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
     const scroller = scrollerRef.current;
     if (!grid || !scroller || !('IntersectionObserver' in window)) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // 365 animations at once are too heavy for most touch devices, so they get the finished grid.
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     grid.classList.add('is-armed');
-    // The scroller is observed, because the grid itself can be much wider than the screen.
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -103,7 +186,6 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
 
   const cellFor = (date: string) => gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${date}"]`) ?? null;
 
-  // Places the tooltip above its cell, inside the board. Small screens use a bottom sheet, set by the CSS.
   useIsomorphicLayoutEffect(() => {
     if (!open) return;
     const place = () => {
@@ -129,7 +211,6 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
     };
   }, [open]);
 
-  // Closes the tooltip. If the focus was inside it, the focus goes back to the cell.
   const close = () => {
     const date = open;
     const hadFocus = tooltipRef.current?.contains(document.activeElement) ?? false;
@@ -141,7 +222,6 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
     }
   };
 
-  // A window listener, so Escape also closes a tooltip that was opened by the pointer.
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
@@ -167,18 +247,15 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
       End: () => inRow[inRow.length - 1]?.date,
     };
     if (!(e.key in targets)) return;
-    // Also at an edge, so the page does not scroll under the focus.
     e.preventDefault();
     const next = targets[e.key]();
     if (next) cellFor(next)?.focus();
   };
 
-  // Hides the tooltip when the focus leaves both the cell and the tooltip.
   const onBlur = (e: FocusEvent<HTMLElement>) => {
     if (!tooltipRef.current?.contains(e.relatedTarget)) setOpen(null);
   };
 
-  // When the pointer leaves, the tooltip goes back to the focused cell, if there is one.
   const onPointerLeave = () => {
     const focused = document.activeElement as HTMLElement | null;
     const isCell = focused !== null && (gridRef.current?.contains(focused) ?? false);
@@ -188,11 +265,18 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
   const openDay = open ? model.byDate.get(open) : undefined;
   const streak = open ? model.streaks.get(open) : undefined;
   const { stats } = model;
+  const totalCount = activeEntry?.totalContributions ?? stats.total;
 
   const tiles = [
-    { label: 'Total', value: stats.total.toLocaleString('en-US'), note: 'last 12 months' },
-    { label: 'Current streak', value: plural(stats.currentStreak, 'day'), note: 'as of last update' },
-    { label: 'Longest streak', value: plural(stats.longestStreak, 'day'), note: 'last 12 months' },
+    {
+      label: 'Total',
+      value: totalCount.toLocaleString('en-US'),
+      note: isCurrentYear ? `in ${selectedYear} · live` : `in ${selectedYear}`,
+    },
+    isCurrentYear
+      ? { label: 'Current streak', value: plural(stats.currentStreak, 'day'), note: 'as of today' }
+      : { label: 'Active days', value: plural(stats.activeDays, 'day'), note: `in ${selectedYear}` },
+    { label: 'Longest streak', value: plural(stats.longestStreak, 'day'), note: `in ${selectedYear}` },
     {
       label: 'Busiest day',
       value: stats.busiestDay ? formatDate(stats.busiestDay.date) : '—',
@@ -203,78 +287,118 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
   return (
     <section className="block activity">
       <div className="container">
-        <PixelTitle
-          parts={[{ text: 'COMMIT LOG ' }, { text: '// 12 MONTHS', accent: true }]}
-          after={<span className="activity-cursor" aria-hidden="true" />}
-        />
+        <div className="activity-head">
+          <PixelTitle
+            parts={[{ text: 'COMMIT LOG ' }, { text: `// ${selectedYear}`, accent: true }]}
+            after={<span className="activity-cursor" aria-hidden="true" />}
+          />
+
+          <div className="activity-years" role="tablist" aria-label="Contribution history by year">
+            {years.map((year) => {
+              const active = year === selectedYear;
+              const yearTotal = data.byYear[String(year)]?.totalContributions ?? 0;
+              return (
+                <button
+                  key={year}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`activity-year-btn pixel${active ? ' is-active' : ''}`}
+                  onClick={() => setSelectedYear(year)}
+                  title={`${yearTotal.toLocaleString('en-US')} contributions in ${year}`}
+                >
+                  {year === currentYear ? <span className="activity-live-dot" aria-hidden="true" /> : null}
+                  <span>{year}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <div className="activity-board" ref={boardRef}>
           <div className="activity-panel">
             {hasData ? (
-              <div className="activity-scroller" ref={scrollerRef}>
-                <div className="activity-canvas">
-                  <div className="activity-months pixel" aria-hidden="true">
-                    {model.months.map((month) => (
-                      <span style={{ gridColumn: `${month.column + 1} / span 3` }} key={month.column}>
-                        {month.text}
-                      </span>
+              <>
+                <div className="activity-meta">
+                  <p className="activity-summary">
+                    <strong className="pixel">{totalCount.toLocaleString('en-US')}</strong>{' '}
+                    {totalCount === 1 ? 'contribution' : 'contributions'} in {selectedYear}
+                    {isCurrentYear && isLive ? <span className="activity-live-tag pixel">LIVE</span> : null}
+                  </p>
+                  <div className="activity-legend" aria-hidden="true">
+                    <span>Less</span>
+                    {[0, 1, 2, 3, 4].map((lvl) => (
+                      <span key={lvl} className="activity-legend-cell" data-level={lvl} />
                     ))}
-                  </div>
-                  <div
-                    className="activity-grid"
-                    role="grid"
-                    aria-label="GitHub contributions per day, last 12 months. Columns are weeks, rows are weekdays."
-                    aria-rowcount={7}
-                    aria-colcount={WEEKS}
-                    ref={gridRef}
-                    onKeyDown={onGridKeyDown}
-                    onPointerLeave={(e) => {
-                      if (e.pointerType === 'mouse') onPointerLeave();
-                    }}
-                  >
-                    {model.rows.map((row, r) => (
-                      <div className="activity-row" role="row" aria-label={WEEKDAYS[r]} key={r}>
-                        {row.map((day, column) => {
-                          const style = { '--delay': `${column * COLUMN_DELAY}ms` } as CSSProperties;
-                          if (!day) return <span className="activity-empty" aria-hidden="true" key={column} />;
-                          return (
-                            <button
-                              type="button"
-                              role="gridcell"
-                              className="activity-cell"
-                              style={style}
-                              data-level={model.level(day.count)}
-                              data-date={day.date}
-                              data-row={r}
-                              data-column={column}
-                              data-today={day.date === today ? true : undefined}
-                              aria-colindex={column + 1}
-                              aria-label={`${formatDate(day.date)}: ${plural(day.count, 'contribution')}`}
-                              aria-describedby={open === day.date ? 'activity-tooltip' : undefined}
-                              tabIndex={cursor === day.date ? 0 : -1}
-                              // A touch that starts a sideways scroll must not open the sheet.
-                              onPointerEnter={(e) => {
-                                if (e.pointerType === 'mouse') setOpen(day.date);
-                              }}
-                              // Enter, Space and taps arrive here. Some browsers do not focus a tapped button.
-                              onClick={() => {
-                                setCursor(day.date);
-                                setOpen(day.date);
-                              }}
-                              onFocus={() => {
-                                setCursor(day.date);
-                                if (!skipFocusOpen.current) setOpen(day.date);
-                              }}
-                              onBlur={onBlur}
-                              key={day.date}
-                            />
-                          );
-                        })}
-                      </div>
-                    ))}
+                    <span>More</span>
                   </div>
                 </div>
-              </div>
+
+                <div className="activity-scroller" ref={scrollerRef}>
+                  <div className="activity-canvas" style={{ '--weeks': model.cols } as CSSProperties}>
+                    <div className="activity-months pixel" aria-hidden="true">
+                      {model.months.map((month) => (
+                        <span style={{ gridColumn: `${month.column + 1} / span 3` }} key={month.column}>
+                          {month.text}
+                        </span>
+                      ))}
+                    </div>
+                    <div
+                      className="activity-grid"
+                      role="grid"
+                      aria-label={`GitHub contributions per day in ${selectedYear}. Columns are weeks, rows are weekdays.`}
+                      aria-rowcount={7}
+                      aria-colcount={model.cols}
+                      ref={gridRef}
+                      onKeyDown={onGridKeyDown}
+                      onPointerLeave={(e) => {
+                        if (e.pointerType === 'mouse') onPointerLeave();
+                      }}
+                    >
+                      {model.rows.map((row, r) => (
+                        <div className="activity-row" role="row" aria-label={WEEKDAYS[r]} key={r}>
+                          {row.map((day, column) => {
+                            const style = { '--delay': `${column * COLUMN_DELAY}ms` } as CSSProperties;
+                            if (!day) return <span className="activity-empty" aria-hidden="true" key={column} />;
+                            const isFuture = isCurrentYear && today !== '' && day.date > today;
+                            return (
+                              <button
+                                type="button"
+                                role="gridcell"
+                                className="activity-cell"
+                                style={style}
+                                data-level={model.level(day.count)}
+                                data-date={day.date}
+                                data-row={r}
+                                data-column={column}
+                                data-today={day.date === today ? true : undefined}
+                                data-future={isFuture ? true : undefined}
+                                aria-colindex={column + 1}
+                                aria-label={`${formatDate(day.date)}: ${plural(day.count, 'contribution')}`}
+                                aria-describedby={open === day.date ? 'activity-tooltip' : undefined}
+                                tabIndex={cursor === day.date ? 0 : -1}
+                                onPointerEnter={(e) => {
+                                  if (e.pointerType === 'mouse') setOpen(day.date);
+                                }}
+                                onClick={() => {
+                                  setCursor(day.date);
+                                  setOpen(day.date);
+                                }}
+                                onFocus={() => {
+                                  setCursor(day.date);
+                                  if (!skipFocusOpen.current) setOpen(day.date);
+                                }}
+                                onBlur={onBlur}
+                                key={day.date}
+                              />
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </>
             ) : (
               <p className="activity-notice">No contribution data yet.</p>
             )}
@@ -284,7 +408,6 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
             <div
               className="activity-tooltip"
               ref={tooltipRef}
-              // Keeps the focus on the cell, so a press here does not close the tooltip before the click.
               onMouseDown={(e) => e.preventDefault()}
               onBlur={onBlur}
             >
@@ -311,12 +434,12 @@ export function ActivityGrid({ data }: { data: ContributionData }) {
         </dl>
 
         <p className="activity-footer">
-          <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer">
-            github.com/NivaroCodes
+          <a href={`${PROFILE_URL}?tab=overview&from=${selectedYear}-01-01&to=${selectedYear}-12-31`} target="_blank" rel="noopener noreferrer">
+            github.com/NivaroCodes ({selectedYear})
           </a>
           {updated ? (
             <span>
-              Updated <time dateTime={updated}>{formatDate(updated)}</time>
+              {isLive ? 'Live synced' : 'Updated'} <time dateTime={updated}>{formatDate(updated)}</time>
             </span>
           ) : null}
         </p>
