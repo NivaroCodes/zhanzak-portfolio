@@ -16,8 +16,8 @@ const CAPTIONS = Object.fromEntries(ORDER.map((id) => [id, `${number(id)} ${uses
   string
 >;
 
-// The build and the hops, with a small margin (see the intro rules in app/globals.css).
-const INTRO_MS = 2000;
+// The surface fade-in and staggered object entrances, with a small margin.
+const INTRO_MS = 1100;
 
 export function UsesDesk() {
   const rootRef = useRef<HTMLDivElement>(null);

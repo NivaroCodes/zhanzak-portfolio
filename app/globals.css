@@ -2038,68 +2038,40 @@ p.work-item {
   }
 }
 
-/* The intro: the desk builds in pixel columns from left to right, a scan line leads, then the objects hop.
+/* The intro: the desk frame fades in, then each object smoothly rises into place by --order.
    Without scripts or with reduced motion, none of this applies and the scene is static.
    data-intro: none (waiting), "run", then "done". */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .desk:not([data-intro]) .px-col {
+  .desk:not([data-intro]) .desk-surface,
+  .desk:not([data-intro]) .desk-object {
     opacity: 0;
   }
-  .desk[data-intro='run'] .px-col {
-    animation: px-build 0.12s steps(2) both;
-    animation-delay: calc((var(--strip-origin) + var(--col)) * 22ms);
+  .desk[data-intro='run'] .desk-surface {
+    animation: desk-surface-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .desk[data-intro='run'] .desk-object {
+    animation: desk-object-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(100ms + var(--order, 0) * 110ms);
   }
 }
-@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
-  .desk[data-intro='run'] .px-col {
-    animation-delay: calc((var(--origin) + var(--col)) * 22ms);
-  }
-  .desk[data-intro='run'] .desk-scan {
-    display: block;
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    animation: desk-scan 0.9s linear both;
-  }
-  .desk-scan::before {
-    content: '';
-    display: block;
-    width: 3px;
-    height: 100%;
-    background: var(--accent);
-  }
-  .desk[data-intro='run'] .desk-hop {
-    animation: desk-hop 0.4s ease-out both;
-    animation-delay: calc(1.05s + var(--order) * 90ms);
-  }
-}
-@keyframes px-build {
+@keyframes desk-surface-in {
   from {
     opacity: 0;
+    transform: scale(0.97);
   }
   to {
     opacity: 1;
+    transform: scale(1);
   }
 }
-@keyframes desk-scan {
+@keyframes desk-object-in {
   from {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  90% {
-    opacity: 1;
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
   }
   to {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-}
-@keyframes desk-hop {
-  40% {
-    transform: translateY(-10px);
-  }
-  70% {
-    transform: translateY(2px);
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
