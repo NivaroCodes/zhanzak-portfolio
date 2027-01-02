@@ -26,6 +26,8 @@ const SOURCES = [
   { name: 'nasa-space-apps-2026', file: 'nasa-space-apps-2026.png', crop: { left: 285, top: 10, width: 480, height: 270 } },
   // The green 3D shapes on the right panel, clear of the name, signatures and the blue stamp.
   { name: 'christmas-hackathon-2026', file: 'christmas-hackathon-2026.pdf', crop: { left: 748, top: 300, width: 452, height: 254 } },
+  // The dark-blue/teal torch emblem and gradient on the upper right, clear of the title, name and stamp.
+  { name: 'youthera-2026', file: 'youthera-2026.jpg', crop: { left: 1180, top: 30, width: 700, height: 394 } },
 ];
 
 const SIZES = [

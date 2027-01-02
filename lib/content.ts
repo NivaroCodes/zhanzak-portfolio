@@ -315,6 +315,31 @@ export const certificates: Certificate[] = [
     startDate: '2026-12-04',
     thumb: '/certificates/thumbs/christmas-hackathon-2026.webp',
   },
+  {
+    title: 'YouthEra Hackathon 2026',
+    event: 'YouthEra Hackathon · Stay means choosing',
+    year: 2026,
+    role: 'Participant, developer',
+    team: 'Kernel Team',
+    case: 'Build a working product for one city outside Astana, Almaty and Shymkent that helps teenagers choose to stay, return or leave based on real local opportunities.',
+    contribution: [
+      'Built TAMYR for 9th-grade students in Karaganda: an Academy (12 tracks, 60 chapters, 268 tasks with SkillGraph & FSRS), Opportunity Compiler / Debugger, and a local tryout flow.',
+      'Implemented the Web/PWA (Next.js) and Android (React/Vite/Capacitor) clients with shared core, RU/KZ localization, and a Node/PostgreSQL/Supabase backend with 15 FORCE RLS tables.',
+      'Added a coordinator demand-aggregation and bipartite-matching optimizer (up to 8 candidate activities) with data-minimization rules for minors.',
+      'Compiled the 11-page research and engineering dossier covering public migration data, 11 competitor benchmarks, VLOAR/OVG metrics, and pilot economics.',
+    ],
+    result:
+      'Participation. Competed among 170 registered teams across Kazakhstan and submitted the working TAMYR prototype, repository, and presentation.',
+    links: [
+      { label: 'Live prototype', href: 'https://tamyr-youth.vercel.app/' },
+      { label: 'GitHub', href: 'https://github.com/hackathon-kz/youthera-hackathon-2026-480-kernel-team' },
+      { label: 'Presentation', href: 'https://canva.link/5ftssemh1l518n1' },
+    ],
+    file: '/certificates/youthera-2026.jpg',
+    dates: '12–14 Dec 2026',
+    startDate: '2026-12-12',
+    thumb: '/certificates/thumbs/youthera-2026.webp',
+  },
 ];
 
 // The home page teaser. Keep it to two sentences.
